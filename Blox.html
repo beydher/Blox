@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blox Dog 🐶 - Panel Único</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #2f3136; color: #f0f0f0; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { background-color: #36393f; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); width: 100%; max-width: 600px; border: 2px solid #5865F2; }
+        h2 { text-align: center; color: #ffffff; margin-bottom: 20px; font-size: 1.8em; }
+        
+        .add-user-section { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; background: #2f3136; padding: 15px; border-radius: 10px; }
+        input[type="text"] { padding: 10px; border-radius: 5px; border: 1px solid #202225; background: #40444b; color: white; width: 200px; outline: none; }
+        .btn-add { background-color: #43b581; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-add:hover { background-color: #3ca374; }
+
+        table { width: 100%; border-collapse: collapse; background-color: #2f3136; border-radius: 10px; overflow: hidden; }
+        th { background-color: #5865F2; color: white; padding: 15px; text-transform: uppercase; font-size: 0.8em; }
+        td { padding: 12px; border-bottom: 1px solid #40444b; text-align: center; }
+        
+        input[type="number"] { width: 100px; padding: 8px; border-radius: 5px; border: 1px solid #202225; background: #40444b; color: #00ffcc; text-align: center; font-weight: bold; font-size: 1.1em; }
+        
+        .btn-delete { background: transparent; color: #f04747; border: 1px solid #f04747; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8em; }
+        .btn-delete:hover { background: #f04747; color: white; }
+        
+        .footer-total { background-color: #202225; font-weight: bold; font-size: 1.1em; }
+        #promedioGrupal { color: #faa61a; font-size: 1.4em; }
+        .user-name { font-weight: bold; color: #7289da; text-align: left; padding-left: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Blox Dog 🐶 - Registro Único</h2>
+
+    <div class="add-user-section">
+        <input type="text" id="nuevoUsuario" placeholder="Nombre del usuario">
+        <button class="btn-add" onclick="agregarFila()">+ Añadir</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="text-align: left; padding-left: 30px;">Usuario</th>
+                <th>Advertencias y Correcciones</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody id="tablaCuerpo">
+            </tbody>
+        <tfoot>
+            <tr class="footer-total">
+                <td style="text-align: right; padding-right: 20px;">PROMEDIO DEL EQUIPO:</td>
+                <td id="promedioGrupal">0.00</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<script>
+    function agregarFila() {
+        const nombreInput = document.getElementById('nuevoUsuario');
+        const nombre = nombreInput.value.trim();
+        
+        if (nombre === "") return;
+
+        const tabla = document.getElementById('tablaCuerpo');
+        const idUnico = Date.now();
+
+        const fila = document.createElement('tr');
+        fila.id = `fila-${idUnico}`;
+        fila.innerHTML = `
+            <td class="user-name">${nombre}</td>
+            <td><input type="number" class="dato-unico" value="0" oninput="calcularTodo()"></td>
+            <td><button class="btn-delete" onclick="eliminarFila('fila-${idUnico}')">Eliminar</button></td>
+        `;
+
+        tabla.appendChild(fila);
+        nombreInput.value = "";
+        nombreInput.focus();
+        calcularTodo();
+    }
+
+    function eliminarFila(id) {
+        document.getElementById(id).remove();
+        calcularTodo();
+    }
+
+    function calcularTodo() {
+        const inputs = document.querySelectorAll('.dato-unico');
+        let sumaTotal = 0;
+        let personasConDatos = 0;
+
+        inputs.forEach(input => {
+            const valor = parseFloat(input.value) || 0;
+            if (valor > 0) {
+                sumaTotal += valor;
+                personasConDatos++;
+            }
+        });
+
+        const promedio = personasConDatos > 0 ? (sumaTotal / personasConDatos) : 0;
+        document.getElementById('promedioGrupal').innerText = promedio.toFixed(2);
+    }
+
+    document.getElementById('nuevoUsuario').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') agregarFila();
+    });
+</script>
+
+</body>
+</html>
